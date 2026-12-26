@@ -272,6 +272,8 @@ public class AstsTrinkets extends JavaPlugin {
         universalFertilizer.setDispenserAllowed(configuration.getBoolean(universalFertilizer.getName() + ".dispenserAllowed"));
         LovePotion lovePotion = trinketManager.getLovePotion();
         lovePotion.setLoveTime(Utils.ensurePositive(configuration.getInt(lovePotion.getName() + ".loveTime", 600), 600));
+        PresentBox presentBox = trinketManager.getPresentBox();
+        presentBox.setTexture(configuration.getString(presentBox.getName() + ".texture", PresentBox.DEFAULT_TEXTURE));
     }
 
     private HashSet<EntityType> getBlacklistedTypes(List<String> blacklist) {

@@ -18,6 +18,8 @@ public final class Utils {
 
     public static final Color PERSONAL_COLOUR = Color.fromRGB(0x263265);
 
+    public static final UUID CUSTOM_HEAD_OWNER = UUID.nameUUIDFromBytes("AstsTrinketsCustomHead".getBytes());
+
     // For some reasons no way to get this through the API
     public static final int OFF_HAND_SLOT = 40;
 

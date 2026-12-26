@@ -743,3 +743,9 @@ notebookFishingRod:
 # A bucket that can be filled with water and used to harden up to a stack of concrete powder in your inventory.
 portableConcreteMixer:
   enabled: true
+
+# A present variant of the Shulker Box Containment Unit.
+presentBox:
+  enabled: true
+  # https://minecraft-heads.com/custom-heads/head/110857-present-red
+  texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjVjOWQzMTc0M2Y0ZDM2YzVhODkxN2ExODE5ZjJmYWUwYWIwODM4MjJlNGZhYmYxNmU4ODkxMjgxMWU2NzZlMCJ9fX0=

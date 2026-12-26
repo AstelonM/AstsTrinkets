@@ -148,6 +148,7 @@ public class TrinketManager {
         addTrinket(new LovePotion(plugin, keys));
         addTrinket(new NotebookFishingRod(plugin, keys));
         addTrinket(new PortableConcreteMixer(plugin, keys));
+        addTrinket(new PresentBox(plugin, keys));
     }
 
     private void addTrinket(Trinket trinket) {
@@ -780,5 +781,9 @@ public class TrinketManager {
 
     public PortableConcreteMixer getPortableConcreteMixer() {
         return (PortableConcreteMixer) getTrinketExact("portableConcreteMixer");
+    }
+
+    public PresentBox getPresentBox() {
+        return (PresentBox) getTrinketExact("presentBox");
     }
 }

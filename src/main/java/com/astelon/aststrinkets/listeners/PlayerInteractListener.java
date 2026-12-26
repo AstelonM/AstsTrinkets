@@ -69,7 +69,6 @@ public class PlayerInteractListener implements Listener {
     private final EmeraldTrap emeraldTrap;
     private final AmethystTrap amethystTrap;
     private final NetherStarTrap netherStarTrap;
-    private final ShulkerBoxContainmentUnit shulkerBoxContainmentUnit;
     private final LifeWater lifeWater;
     private final ExperienceBottle experienceBottle;
     private final Spellbook spellbook;
@@ -107,7 +106,6 @@ public class PlayerInteractListener implements Listener {
         emeraldTrap = trinketManager.getEmeraldTrap();
         amethystTrap = trinketManager.getAmethystTrap();
         netherStarTrap = trinketManager.getNetherStarTrap();
-        shulkerBoxContainmentUnit = trinketManager.getShulkerBoxContainmentUnit();
         lifeWater = trinketManager.getLifeWater();
         experienceBottle = trinketManager.getExperienceBottle();
         spellbook = trinketManager.getSpellbook();
@@ -735,18 +733,21 @@ public class PlayerInteractListener implements Listener {
             if (trinketManager.isOwnedBy(itemStack, player.getName())) {
                 PlayerInventory inventory = player.getInventory();
                 int slot = event.getHand() == EquipmentSlot.HAND ? inventory.getHeldItemSlot() : Utils.OFF_HAND_SLOT;
-                if (shulkerBoxContainmentUnit.isEnabledTrinket(itemStack)) {
-                    if (!shulkerBoxContainmentUnit.hasShulkerBox(itemStack))
+                Trinket trinket = trinketManager.getTrinket(itemStack);
+                if (trinket instanceof ShulkerBoxContainer shulkerBoxContainer && shulkerBoxContainer.isEnabledTrinket(itemStack)) {
+                    if (!shulkerBoxContainer.hasShulkerBox(itemStack))
                         return;
-                    ItemStack result = shulkerBoxContainmentUnit.getContainedShulkerBox(itemStack);
+                    ItemStack result = shulkerBoxContainer.getContainedShulkerBox(itemStack);
                     if (result == null) {
-                        player.sendMessage(Component.text("This containment unit has become corrupted. The " +
+                        player.sendMessage(Component.text("This trinket has become corrupted. The " +
                                 "shulker box within could not be retrieved.", NamedTextColor.RED));
                         return;
                     }
                     Utils.transformItem(itemStack, result, slot, inventory, player);
                     player.updateInventory();
-                } else if (spellbook.isEnabledTrinket(itemStack)) {
+                    event.setCancelled(true);
+                }
+                if (spellbook.isEnabledTrinket(itemStack)) {
                     event.setUseItemInHand(Event.Result.DENY);
                     HashMap<String, String> placeholders = new HashMap<>();
                     placeholders.put("<playerName>", player.getName());

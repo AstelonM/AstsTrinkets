@@ -90,6 +90,38 @@ public abstract class Trinket {
         return false;
     }
 
+    public boolean hasPower(ItemStack itemStack) {
+        if (itemStack == null)
+            return false;
+        ItemMeta meta = itemStack.getItemMeta();
+        if (meta == null)
+            return false;
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        return hasPower(container);
+    }
+
+    public boolean hasPower(Projectile projectile) {
+        if (projectile == null)
+            return false;
+        PersistentDataContainer container = projectile.getPersistentDataContainer();
+        return hasPower(container);
+    }
+
+    public boolean hasPower(TileState tileState) {
+        if (tileState == null)
+            return false;
+        PersistentDataContainer container = tileState.getPersistentDataContainer();
+        return hasPower(container);
+    }
+
+    private boolean hasPower(PersistentDataContainer container) {
+        if (container.has(keys.nameKey, PersistentDataType.STRING)) {
+            String powerName = container.get(keys.powerKey, PersistentDataType.STRING);
+            return power.powerName().equals(powerName);
+        }
+        return false;
+    }
+
     /**
      * Checks whether this trinket is enabled, and the given {@code ItemStack} is an instance of it.
      * @param itemStack the {@code ItemStack} to check

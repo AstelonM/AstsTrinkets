@@ -3,9 +3,8 @@ package com.astelon.aststrinkets.listeners;
 import com.astelon.aststrinkets.AstsTrinkets;
 import com.astelon.aststrinkets.managers.MobInfoManager;
 import com.astelon.aststrinkets.managers.TrinketManager;
-import com.astelon.aststrinkets.trinkets.RudimentaryRockCrusher;
+import com.astelon.aststrinkets.trinkets.*;
 import com.astelon.aststrinkets.trinkets.block.*;
-import com.astelon.aststrinkets.trinkets.ShulkerBoxContainmentUnit;
 import com.astelon.aststrinkets.trinkets.creature.IronGolemKit;
 import com.astelon.aststrinkets.trinkets.creature.SnowGolemKit;
 import com.astelon.aststrinkets.utils.Utils;
@@ -36,7 +35,6 @@ public class BlockListener implements Listener {
     private final MobInfoManager mobInfoManager;
     private final Spinneret spinneret;
     private final InfinityItem infinityItem;
-    private final ShulkerBoxContainmentUnit shulkerBoxContainmentUnit;
     private final GatewayAnchor gatewayAnchor;
     private final Terrarium terrarium;
     private final SnowGolemKit snowGolemKit;
@@ -50,7 +48,6 @@ public class BlockListener implements Listener {
         this.mobInfoManager = mobInfoManager;
         spinneret = trinketManager.getSpinneret();
         infinityItem = trinketManager.getInfinityItem();
-        shulkerBoxContainmentUnit = trinketManager.getShulkerBoxContainmentUnit();
         gatewayAnchor = trinketManager.getGatewayAnchor();
         terrarium = trinketManager.getTerrarium();
         snowGolemKit = trinketManager.getSnowGolemKit();
@@ -81,28 +78,6 @@ public class BlockListener implements Listener {
                     inventory.setItemInMainHand(placedItem);
                 else
                     inventory.setItemInOffHand(placedItem);
-            } else if (shulkerBoxContainmentUnit.isEnabledTrinket(placedItem)) {
-                if (shulkerBoxContainmentUnit.hasShulkerBox(placedItem)) {
-                    ItemStack shulkerItem = shulkerBoxContainmentUnit.getContainedShulkerBox(placedItem);
-                    if (shulkerItem == null) {
-                        player.sendMessage(Component.text("This containment unit has become corrupted. The " +
-                                "shulker box within could not be retrieved.", NamedTextColor.RED));
-                        event.setCancelled(true);
-                        return;
-                    }
-                    BlockStateMeta meta = (BlockStateMeta) shulkerItem.getItemMeta();
-                    ShulkerBox shulkerBlockState = (ShulkerBox) meta.getBlockState();
-                    ItemStack[] shulkerInventory = shulkerBlockState.getInventory().getContents();
-                    Block block = event.getBlock();
-                    block.setType(shulkerItem.getType());
-                    ShulkerBox oldState = (ShulkerBox) block.getState();
-                    oldState.customName(meta.displayName());
-                    oldState.update(true);
-                    oldState = (ShulkerBox) block.getState();
-                    oldState.getInventory().setContents(shulkerInventory);
-                } else {
-                    event.setCancelled(true);
-                }
             } else if (gatewayAnchor.isEnabledTrinket(placedItem)) {
                 if (!gatewayAnchor.hasLocation(placedItem)) {
                     player.sendMessage(Component.text("This anchor has no location linked.", NamedTextColor.RED));
@@ -202,6 +177,30 @@ public class BlockListener implements Listener {
                 gateway.update(true);
                 plugin.getLogger().info("Player " + player.getName() + " created an end gateway at " +
                         Utils.serializeCoordsLogging(block.getLocation()) + " using a Void Gateway.");
+            }
+            Trinket trinket = trinketManager.getTrinket(placedItem);
+            if (trinket instanceof ShulkerBoxContainer shulkerBoxContainer && shulkerBoxContainer.isEnabledTrinket(placedItem)) {
+                if (shulkerBoxContainer.hasShulkerBox(placedItem)) {
+                    ItemStack shulkerItem = shulkerBoxContainer.getContainedShulkerBox(placedItem);
+                    if (shulkerItem == null) {
+                        player.sendMessage(Component.text("This trinket has become corrupted. The " +
+                                "shulker box within could not be retrieved.", NamedTextColor.RED));
+                        event.setCancelled(true);
+                        return;
+                    }
+                    BlockStateMeta meta = (BlockStateMeta) shulkerItem.getItemMeta();
+                    ShulkerBox shulkerBlockState = (ShulkerBox) meta.getBlockState();
+                    ItemStack[] shulkerInventory = shulkerBlockState.getInventory().getContents();
+                    Block block = event.getBlock();
+                    block.setType(shulkerItem.getType());
+                    ShulkerBox oldState = (ShulkerBox) block.getState();
+                    oldState.customName(meta.displayName());
+                    oldState.update(true);
+                    oldState = (ShulkerBox) block.getState();
+                    oldState.getInventory().setContents(shulkerInventory);
+                } else {
+                    event.setCancelled(true);
+                }
             }
         }
         if (trinketManager.isOwnedBy(otherItem, player.getName())) {

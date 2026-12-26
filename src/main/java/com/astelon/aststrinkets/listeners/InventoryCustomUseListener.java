@@ -48,7 +48,6 @@ public class InventoryCustomUseListener implements Listener {
     private final Homendirt homendirt;
     private final Homendingdirt homendingdirt;
     private final InfinityItem infinityItem;
-    private final ShulkerBoxContainmentUnit shulkerBoxContainmentUnit;
     private final BuddingSolution buddingSolution;
     private final TrinketImmunitySponge trinketImmunitySponge;
     private final TrinketVulnerabilitySponge trinketVulnerabilitySponge;
@@ -73,7 +72,6 @@ public class InventoryCustomUseListener implements Listener {
         homendirt = trinketManager.getHomendirt();
         homendingdirt = trinketManager.getHomendingdirt();
         infinityItem = trinketManager.getInfinityItem();
-        shulkerBoxContainmentUnit = trinketManager.getShulkerBoxContainmentUnit();
         buddingSolution = trinketManager.getBuddingSolution();
         trinketImmunitySponge = trinketManager.getTrinketImmunitySponge();
         trinketVulnerabilitySponge = trinketManager.getTrinketVulnerabilitySponge();
@@ -277,24 +275,6 @@ public class InventoryCustomUseListener implements Listener {
                         ItemStack result = infinityItem.replicateBlock(heldItem, block);
                         transformCursorItem(heldItem, result, player.getInventory(), player);
                         player.updateInventory();
-                    } else if (shulkerBoxContainmentUnit.isEnabledTrinket(heldItem)) {
-                        if (shulkerBoxContainmentUnit.hasShulkerBox(heldItem))
-                            return;
-                        if (!Utils.isShulkerBox(clickedItem))
-                            return;
-                        //TODO trinket immune check?
-                        if (!shulkerBoxContainmentUnit.canContainShulkerBox(clickedItem)) {
-                            player.sendMessage(Component.text("You can't contain this shulker. Make sure it doesn't have " +
-                                    "another containment unit inside.", NamedTextColor.RED));
-                            return;
-                        }
-                        ItemStack result = shulkerBoxContainmentUnit.setContainedShulkerBox(heldItem, clickedItem);
-                        if (result != null) {
-                            event.setCancelled(true);
-                            transformCursorItem(heldItem, result, player.getInventory(), player);
-                            clickedItem.subtract();
-                            player.updateInventory();
-                        }
                     } else if (buddingSolution.isEnabledTrinket(heldItem)) {
                         if (clickedItem == null || clickedItem.getType() != Material.AMETHYST_BLOCK)
                             return;
@@ -466,6 +446,26 @@ public class InventoryCustomUseListener implements Listener {
                         Utils.transformCursorItem(heldItem, result, player.getInventory(), player);
                         player.updateInventory();
                         event.setCancelled(true);
+                    }
+                    Trinket trinket = trinketManager.getTrinket(heldItem);
+                    if (trinket instanceof ShulkerBoxContainer shulkerBoxContainer && shulkerBoxContainer.isEnabledTrinket(heldItem)) {
+                        if (shulkerBoxContainer.hasShulkerBox(heldItem))
+                            return;
+                        if (!Utils.isShulkerBox(clickedItem))
+                            return;
+                        //TODO trinket immune check?
+                        if (!shulkerBoxContainer.canContainShulkerBox(clickedItem)) {
+                            player.sendMessage(Component.text("You can't contain this shulker. Make sure it doesn't have " +
+                                    "another shulker box container trinket inside.", NamedTextColor.RED));
+                            return;
+                        }
+                        ItemStack result = shulkerBoxContainer.setContainedShulkerBox(heldItem, clickedItem);
+                        if (result != null) {
+                            event.setCancelled(true);
+                            transformCursorItem(heldItem, result, player.getInventory(), player);
+                            clickedItem.subtract();
+                            player.updateInventory();
+                        }
                     }
                 }
             }
